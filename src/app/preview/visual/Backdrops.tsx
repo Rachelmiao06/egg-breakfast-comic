@@ -1,4 +1,5 @@
 "use client";
+// 慢网（2026-12-21）：后景的大图都是 fetchPriority="low"：和漫画格同时挂上时，先让格子的画下载（ArtGate.tsx）
 /**
  * 后景换场（连续版）。全部数据在 backgrounds.json；正式图到位后只改那里的 src / srcPortrait，不改这个文件。
  *
@@ -222,7 +223,7 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
     const deg = reducedMotion ? 0 : Math.min(a.range[1], Math.max(a.range[0], bgCurve(a.curve as CurveName, g)));
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <img fetchPriority="low"
         key={a.id}
         data-actor={a.id}
         src={a.src}
@@ -242,7 +243,7 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
       return (
         <div key={i} data-window-pane={i} className="absolute overflow-hidden" style={pct([p[0], p[1], pw, ph])}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <img fetchPriority="low"
             src={src}
             alt=""
             draggable={false}
@@ -266,7 +267,7 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
     actors.length > 0 &&
     R.occluders.map((o) => (
       // eslint-disable-next-line @next/next/no-img-element
-      <img key={o.id} data-occluder={o.id} src={o.src} alt="" draggable={false} className="absolute select-none" style={{ ...pct(o.img), ...blur(PL?.soft.friendsBlur ?? 0) }} />
+      <img fetchPriority="low" key={o.id} data-occluder={o.id} src={o.src} alt="" draggable={false} className="absolute select-none" style={{ ...pct(o.img), ...blur(PL?.soft.friendsBlur ?? 0) }} />
     ));
   return (
     <div
@@ -293,7 +294,7 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
           <div className="absolute left-0 w-full overflow-hidden" style={{ bottom: 0, height: 120, filter: "blur(9px)", WebkitMaskImage: "linear-gradient(to top, #000 5%, transparent 85%)", maskImage: "linear-gradient(to top, #000 5%, transparent 85%)" }}>
             <div className="absolute left-0 w-full overflow-hidden" style={{ bottom: 0, height: 6, transform: "scaleY(27)", transformOrigin: "bottom" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={PL ? UPPER.src : src} alt="" draggable={false} className="absolute left-0 top-0 max-w-none select-none" style={{ width: w, height: PL ? (h * UPPER.h) / ih : h }} />
+              <img fetchPriority="low" src={PL ? UPPER.src : src} alt="" draggable={false} className="absolute left-0 top-0 max-w-none select-none" style={{ width: w, height: PL ? (h * UPPER.h) / ih : h }} />
             </div>
           </div>
         </div>
@@ -303,21 +304,21 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
           {/* 远景层：墙、瓷砖、吊柜、窗；比主体层少动（ticker 写 translate）。台面后沿以下多画了几十行墙，往上走时不露底 */}
           <div ref={farRef} data-plane="far" className="absolute inset-0" style={{ willChange: "translate", scale: "1.05", transformOrigin: "50% 100%" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={UPPER.src} alt="" draggable={false} className="absolute select-none" style={pct([0, -(UPPER.h - UPPER.overlap), UPPER.w, UPPER.h])} />
+            <img fetchPriority="low" src={UPPER.src} alt="" draggable={false} className="absolute select-none" style={pct([0, -(UPPER.h - UPPER.overlap), UPPER.w, UPPER.h])} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={PL.far.src} alt="" draggable={false} className="absolute select-none" style={pct(PL.far.img)} />
+            <img fetchPriority="low" src={PL.far.src} alt="" draggable={false} className="absolute select-none" style={pct(PL.far.img)} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img data-plane-soft src={PL.soft.src} alt="" draggable={false} className="absolute select-none" style={{ ...pct(PL.far.img), opacity: farSoft }} />
+            <img fetchPriority="low" data-plane-soft src={PL.soft.src} alt="" draggable={false} className="absolute select-none" style={{ ...pct(PL.far.img), opacity: farSoft }} />
             {windowEls}
           </div>
           {/* 近景层：整条台面（蛋站的地方）加站在台面上的东西，和小角色、遮挡物一起跟主体层走，不拉伸，盖住远景层 */}
           <div data-plane="near" className="absolute inset-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={PL.near.src} alt="" draggable={false} className="absolute select-none" style={pct(PL.near.img)} />
+            <img fetchPriority="low" src={PL.near.src} alt="" draggable={false} className="absolute select-none" style={pct(PL.near.img)} />
             {/* 道具切片（层板架、葱身子、菜篮）：蛋的支点，独立图片 */}
             {PL.props.items.map((it) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={it.id} data-prop={it.id} src={it.src} alt="" draggable={false} className="absolute select-none" style={pct(it.img)} />
+              <img fetchPriority="low" key={it.id} data-prop={it.id} src={it.src} alt="" draggable={false} className="absolute select-none" style={pct(it.img)} />
             ))}
             {actorEls}
             {occluderEls}
@@ -326,7 +327,7 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
       ) : (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" />
+          <img fetchPriority="low" src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" />
           {actorEls}
           {windowEls}
           {occluderEls}
@@ -336,7 +337,7 @@ function ReadingKitchen({ reveal }: { reveal: number }) {
         <>
           {/* 台面前沿近景层：以底边中点为原点再多推近一点，只往外长、盖住台面 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <img fetchPriority="low"
             data-listen-near
             src={near.src}
             alt=""
@@ -400,7 +401,7 @@ function TableBowl({ opacity, debug }: { opacity: number; debug: boolean }) {
   const body = `M ${cx - rx} ${rimY} A ${rx} ${ry} 0 0 0 ${cx + rx} ${rimY} C ${cx + rx - 6} ${rimY + 55}, ${cx + hw + 30} ${baseY}, ${cx + hw} ${baseY} L ${cx - hw} ${baseY} C ${cx - hw - 30} ${baseY}, ${cx - rx + 6} ${rimY + 55}, ${cx - rx} ${rimY} Z`;
   const img = (src: string) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" draggable={false} className="absolute select-none" style={{ left: cx + bx, top: a.y + by, width: bw, height: bh }} />
+    <img fetchPriority="low" src={src} alt="" draggable={false} className="absolute select-none" style={{ left: cx + bx, top: a.y + by, width: bw, height: bh }} />
   );
   return (
     <>
@@ -466,7 +467,7 @@ function TableBand({ opacity, debug }: { opacity: number; debug: boolean }) {
     <div data-bg="table" className="absolute" style={{ left: x, top: y, width: w, height: h, opacity, maskImage: fade, WebkitMaskImage: fade }}>
       {T.src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={T.src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" style={{ objectFit: "fill" }} />
+        <img fetchPriority="low" src={T.src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" style={{ objectFit: "fill" }} />
       ) : (
         <>
           <div style={band(y, T.topY, P.paper)} />
@@ -517,7 +518,7 @@ function SearchSurround({ opacity, driftPct, debug }: { opacity: number; driftPc
       <div className="absolute inset-y-0" style={{ left: `-${pad}%`, right: `-${pad}%`, transform: `translateX(${driftPct.toFixed(3)}vw)`, opacity: src ? Math.max(0, opacity * 2 - 1) : 1 }}>
         {src && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" style={{ objectPosition: `${f[0] * 100}% ${f[1] * 100}%` }} />
+          <img fetchPriority="low" src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" style={{ objectPosition: `${f[0] * 100}% ${f[1] * 100}%` }} />
         )}
       </div>
       {debug && !src && (
@@ -538,7 +539,7 @@ function EndingSheet({ opacity }: { opacity: number }) {
       <div className="absolute inset-0" style={{ background: E.color, opacity: E.src ? Math.min(1, opacity * 2) : 1 }} />
       {E.src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={E.src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" style={{ objectPosition: `${E.focus[0] * 100}% ${E.focus[1] * 100}%`, opacity: Math.max(0, opacity * 2 - 1) }} />
+        <img fetchPriority="low" src={E.src} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" style={{ objectPosition: `${E.focus[0] * 100}% ${E.focus[1] * 100}%`, opacity: Math.max(0, opacity * 2 - 1) }} />
       )}
     </div>
   );

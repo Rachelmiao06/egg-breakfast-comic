@@ -81,6 +81,12 @@ const P5B_TEXT: SeqText = {
   // "宝宝？" 一进格子就打出（2026-11-15 用户：不是要等到后面才出来），之后一直留着
   plan: [{ row: 0, at: 0.1, per: 0.15 }],
 };
+/** 序列格的帧（ArtGate 按段提前下载用；第一帧就是格子刚挂上时显示的那张） */
+export const PANEL_ART: Record<string, string[]> = {
+  p1a: P1A_FRAMES, p1d: P1D_FRAMES, p2a: P2A_FRAMES, p2b: P2B_FRAMES, p2e: P2E_FRAMES, p3b: P3B_FRAMES,
+  p4b: P4B_FRAMES, p4c: P4C_FRAMES, p4d: P4D_FRAMES, p5b: P5B_FRAMES, p5f: P5F_FRAMES, p6a: P6A_FRAMES, p6d: P6D_FRAMES,
+  p3a: ["/assets/comic-v5/p3a/static.webp", "/assets/comic-v5/p3a/stir.webp"],
+};
 const out3 = (t: number) => 1 - Math.pow(1 - t, 3);
 const in2 = (t: number) => t * t;
 

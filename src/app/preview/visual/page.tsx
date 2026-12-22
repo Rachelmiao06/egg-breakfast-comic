@@ -23,6 +23,7 @@ import { HEAR_EVENT } from "./PanelPerf";
 import { eggAtTableFor, fitCatchForEgg, flightApexYFor, flightEaseXFor, trajectoryFor, wanderTableFor } from "./eggPath";
 import ScenePanels from "./ScenePanels";
 import EggPoke from "./EggPoke";
+import ArtGates from "./ArtGate";
 import PanelHover from "./PanelHover";
 import { DEFAULT_SLOTS, eggAnchorsFrom, landPoint, SlotContext, useSlots, type SlotConfig, handoffShrinkFor, eggFacesFor } from "./slots";
 import { useViewport } from "./viewport";
@@ -155,6 +156,7 @@ function StageV2() {
       <StirSteam />
       <ScrollDriver smooth />
       <EggPoke />
+      <ArtGates />
       <PanelHover />
       <SoundToggle />
       <ScrollHint />
@@ -184,6 +186,7 @@ function Stage() {
       <ComicLayer />
       <ScrollDriver />
       <EggPoke />
+      <ArtGates />
       <SoundToggle />
       <ScrollHint />
       {debug && <Debug />}

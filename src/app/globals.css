@@ -104,3 +104,40 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
+
+/* 慢网（2026-12-21，ArtGate.tsx）：格子的主图还没下载完时，格子里的画和对白先隐藏，奶油纸框里三个墨点轮流跳动。
+   图下完 data-art 变成 ok，画和字一起出现：字永远不会盖在空框上。 */
+.panel-frame[data-art="wait"] {
+  background: #fef4e5;
+}
+.panel-frame[data-art="wait"] > * {
+  visibility: hidden;
+}
+.panel-frame[data-art="wait"]::before {
+  display: block;
+  padding: 0;
+  mix-blend-mode: normal;
+  -webkit-mask: none;
+  mask: none;
+  z-index: 59;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: clamp(36px, 22%, 64px);
+  height: clamp(10px, 6%, 18px);
+  translate: -50% -50%;
+  border-radius: 0;
+  background:
+    radial-gradient(circle closest-side, #3a2418 92%, transparent) 0% 50% / 26% 100% no-repeat,
+    radial-gradient(circle closest-side, #3a2418 92%, transparent) 50% 50% / 26% 100% no-repeat,
+    radial-gradient(circle closest-side, #3a2418 92%, transparent) 100% 50% / 26% 100% no-repeat;
+  opacity: 0.55;
+  animation: art-wait 1.2s ease-in-out infinite;
+}
+@keyframes art-wait {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-frame[data-art="wait"]::before { animation: none; opacity: 0.5; }
+}

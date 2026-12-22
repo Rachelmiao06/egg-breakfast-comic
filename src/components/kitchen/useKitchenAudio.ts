@@ -338,7 +338,8 @@ class KitchenMixer {
     this.total = loopNames.length + shotNames.length;
     for (const name of loopNames) this.loops[name] = this.channel(name, "loop", LOOP_FILES[name], true);
     for (const name of shotNames) this.shots[name] = this.channel(name, "oneshot", ONESHOTS[name].file, false);
-    for (const name of BUFFER_SOUNDS) if (this.shots[name]) this.loadBuffer(name);
+    // 慢网（2026-12-21）：约 6 MB 的声音不再和画抢带宽。浏览器本来就要等用户点一下才出声，所以第一次点击 / 按键 / 触摸
+    // （包括点右下角喇叭）才开始下载：onGesture 里先 startLoading，再 prime，仍在同一个手势里
     if (this.total === 0) queueMicrotask(() => onAvailable(false));
     this.hidden = document.visibilityState === "hidden";
     document.addEventListener("visibilitychange", this.onVisibility);
@@ -401,7 +402,7 @@ class KitchenMixer {
     };
     el.addEventListener("canplay", () => { ch.ok = true; el.dataset.ok = "1"; settle(); }, { once: true });
     el.addEventListener("error", () => { ch.ok = false; el.dataset.ok = "0"; settle(); }, { once: true });
-    el.src = DIR + file;
+    this.pending.push({ el, src: DIR + file }); // src 等 startLoading 再设
     this.root.appendChild(el);
     return ch;
   }
@@ -438,8 +439,19 @@ class KitchenMixer {
     }).catch(() => { ch.priming = false; this.apply(ch, wasLevel); });
   }
 
+  private pending: { el: HTMLAudioElement; src: string }[] = [];
+  private loadingStarted = false;
+  private startLoading() {
+    if (this.loadingStarted || this.disposed) return;
+    this.loadingStarted = true;
+    for (const { el, src } of this.pending) el.src = src;
+    this.pending = [];
+    for (const name of BUFFER_SOUNDS) if (this.shots[name]) this.loadBuffer(name);
+  }
+
   private onGesture = () => {
     this.gestured = true;
+    this.startLoading();
     if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     if (this.unlocked) return;
     for (const ch of this.all(this.loops)) {

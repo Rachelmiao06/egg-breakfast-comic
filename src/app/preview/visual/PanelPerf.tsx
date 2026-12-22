@@ -160,7 +160,7 @@ export function TurnPanel({ p, pos, dy, scrub, animate }: { p: PanelSlot; pos: P
     <div data-panel={p.key} className="panel-frame absolute will-change-transform" style={boxStyle(pos, p.aspect, dy)}>
       {Array.from({ length: 9 }, (_, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} ref={(el) => { els.current[i] = el; }} src={`${TURN_DIR}pose-0${i}.webp`} alt="" draggable={false} className="absolute inset-0 block h-full w-full select-none" style={{ opacity: i === 0 ? 1 : 0 }} />
+        <img key={i} ref={(el) => { els.current[i] = el; }} src={`${TURN_DIR}pose-0${i}.webp`} alt="" draggable={false} className="absolute inset-0 block h-full w-full select-none" style={{ opacity: i === 0 ? 1 : 0 }} fetchPriority={i === 0 ? "high" : "low"} />
       ))}
     </div>
   );
@@ -240,7 +240,7 @@ export function SeqPanel({ p, pos, dy, scrub, animate, frames, schedule, text, s
     <div data-panel={p.key} className="panel-frame absolute will-change-transform" style={{ ...boxStyle(pos, p.aspect, dy), containerType: "inline-size" }}>
       {frames.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} ref={(el) => { els.current[i] = el; }} src={src} alt="" draggable={false} className="absolute inset-0 block h-full w-full select-none" style={{ opacity: i === 0 ? 1 : 0 }} />
+        <img key={src} ref={(el) => { els.current[i] = el; }} src={src} alt="" draggable={false} className="absolute inset-0 block h-full w-full select-none" style={{ opacity: i === 0 ? 1 : 0 }} fetchPriority={i === 0 ? "high" : "low"} />
       ))}
       {text?.rows.map((row, r) => {
         const chars = [...row.str];
@@ -503,6 +503,12 @@ export function StirfryPanel({ p, pos, dy, q, stage, animate, textP }: { p: Pane
  * 注意：动画图自己循环，离场收住时可能停在圈中间（立即落回首帧，一帧的跳变，离场时发生，看不到）。
  */
 const P3A = "/assets/comic-v5/p3a/";
+/**
+ * 动画图（845 KB）只下载一次：以前每次播放都换带时间戳的地址让它从第 1 帧开始，慢网下每次都重新下载。
+ * 现在下载一次存成 Blob，每次播放用它新建一个 object URL（新地址 = 从第 1 帧开始，不走网络），上一个随即释放。
+ */
+let stirBlob: Promise<Blob | null> | null = null;
+const loadStir = () => (stirBlob ??= fetch(`${P3A}stir.webp`).then((r) => (r.ok ? r.blob() : null)).catch(() => { stirBlob = null; return null; }));
 const STIR_LOOP_MS = 1640;
 const STIR_LAPS = 3;
 export function SaucePanel({ p, pos, dy, q, stage, animate }: { p: PanelSlot; pos: Place; dy: number; q: number; stage: Stage; animate: boolean }) {
@@ -510,11 +516,15 @@ export function SaucePanel({ p, pos, dy, q, stage, animate }: { p: PanelSlot; po
   const anim = useRef<HTMLImageElement>(null);
   const timer = useRef(0);
   const live = useRef(false);
+  const url = useRef("");
   const clear = () => {
     window.clearTimeout(timer.current);
     const el = anim.current;
     if (el) { el.onload = null; el.style.opacity = "0"; el.removeAttribute("src"); }
+    if (url.current) { URL.revokeObjectURL(url.current); url.current = ""; }
   };
+  useEffect(() => { if (animate) loadStir(); }, [animate]);
+  useEffect(() => () => { if (url.current) URL.revokeObjectURL(url.current); }, []);
   const halt = () => { if (live.current) { live.current = false; snd.stop(); } };
   const reset = () => { clear(); halt(); flag(false); };
   const stop = () => { if (!live.current) return; clear(); halt(); flag(false); };
@@ -526,9 +536,14 @@ export function SaucePanel({ p, pos, dy, q, stage, animate }: { p: PanelSlot; po
     const el = anim.current;
     if (animate && el) {
       flag(true);
-      // 换一个带时间戳的地址，动画图每次都从第 1 帧开始；解码好才显示，之前底下是静态首帧
-      el.onload = () => { el.style.opacity = "1"; };
-      el.src = `${P3A}stir.webp?t=${Date.now()}`;
+      // 每次新建一个 object URL，动画图每次都从第 1 帧开始；解码好才显示，之前底下是静态首帧（慢网下还没下完就一直是静态首帧）
+      loadStir().then((blob) => {
+        if (!blob || !live.current || anim.current !== el) return;
+        if (url.current) URL.revokeObjectURL(url.current);
+        url.current = URL.createObjectURL(blob);
+        el.onload = () => { el.style.opacity = "1"; };
+        el.src = url.current;
+      });
     }
     timer.current = window.setTimeout(() => { clear(); halt(); flag(false); }, STIR_LOOP_MS * STIR_LAPS);
   };

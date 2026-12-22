@@ -16,6 +16,7 @@
 import { useEffect, useRef } from "react";
 import type { Beat, Timeline } from "@/lib/beats";
 import musicMap from "./music-map.json";
+import { onFirstGesture } from "@/lib/after-load";
 
 const DIR = "/assets/audio/music/";
 export const STEM_NAMES = ["jazz", "home-pad", "home-pluck", "home-bass", "home-drums", "home-melody", "home-sparkle", "tender", "curious", "empty"] as const;
@@ -142,6 +143,7 @@ class MusicEngine {
   private stems: Partial<Record<Stem, { src: AudioBufferSourceNode; gain: GainNode }>> = {};
   private buffers: Record<string, AudioBuffer> = {};
   private loading: Promise<void> | null = null;
+  private cancelDefer: () => void = () => {};
   private started = false;
   private on = false;
   private hidden = false;
@@ -208,7 +210,8 @@ class MusicEngine {
   setOn(on: boolean) {
     this.on = on;
     this.userGain = userGain();
-    if (on && !this.loading) this.loading = this.load();
+    // 慢网（2026-12-21）：配乐（jazz-brunch 1.4 MB 等）等用户第一次点 / 按键 / 触摸才下载（之前也出不了声），不和画抢带宽
+    if (on && !this.loading) this.loading = new Promise<void>((done) => { this.cancelDefer = onFirstGesture(() => { this.load().then(done, done); }); });
     this.applyMaster();
   }
 
@@ -367,6 +370,7 @@ class MusicEngine {
   };
 
   dispose() {
+    this.cancelDefer();
     this.disposed = true;
     window.clearTimeout(this.duckTimer);
     window.clearTimeout(this.shhTimer);
